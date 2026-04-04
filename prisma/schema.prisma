@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  employee
+  approver
+  finance_admin
+  super_admin
+}
+
+enum Category {
+  travel
+  meals
+  supplies
+  software
+  other
+}
+
+enum RequestStatus {
+  draft
+  submitted
+  approved
+  rejected
+  paid
+}
+
+enum AuditAction {
+  created
+  submitted
+  approved
+  rejected
+  paid
+  edited
+  deleted
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(employee)
+  department   String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  submittedRequests  ReimbursementRequest[] @relation("SubmittedBy")
+  assignedRequests   ReimbursementRequest[] @relation("AssignedTo")
+  auditLogs          AuditLog[]
+  notifications      Notification[]
+
+  @@map("users")
+}
+
+model ReimbursementRequest {
+  id           String        @id @default(cuid())
+  submittedBy  String        @map("submitted_by")
+  assignedTo   String?       @map("assigned_to")
+  amount       Decimal       @db.Decimal(10, 2)
+  currency     String        @default("USD")
+  dateIncurred DateTime      @map("date_incurred") @db.Date
+  category     Category
+  description  String
+  status       RequestStatus @default(draft)
+  receiptUrl   String?       @map("receipt_url")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  submitter  User      @relation("SubmittedBy", fields: [submittedBy], references: [id])
+  approver   User?     @relation("AssignedTo", fields: [assignedTo], references: [id])
+  auditLogs  AuditLog[]
+
+  @@map("reimbursement_requests")
+}
+
+model AuditLog {
+  id        String      @id @default(cuid())
+  requestId String      @map("request_id")
+  actorId   String      @map("actor_id")
+  action    AuditAction
+  comment   String?
+  metadata  Json?
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  request ReimbursementRequest @relation(fields: [requestId], references: [id])
+  actor   User                 @relation(fields: [actorId], references: [id])
+
+  @@map("audit_logs")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  message   String
+  link      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("notifications")
+}

@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "grep -q 'schema\\.prisma' && cd \"C:/Users/Amy/OneDrive/Documents/Wenzhi/projects/Reimbursement\" && npm run db:generate 2>&1 || true",
+            "timeout": 60,
+            "statusMessage": "Regenerating Prisma client..."
+          }
+        ]
+      }
+    ]
+  }
+}
