@@ -1,4 +1,5 @@
-import { PrismaClient, Role } from "@prisma/client";
+import { PrismaClient, $Enums } from "@prisma/client";
+const Role = $Enums.Role;
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
