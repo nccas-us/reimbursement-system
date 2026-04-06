@@ -9,7 +9,11 @@ export async function GET(req: NextRequest) {
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { searchParams } = new URL(req.url);
-  const status = searchParams.get("status") as RequestStatus | null;
+  const rawStatus = searchParams.get("status");
+  const validStatuses: RequestStatus[] = ["draft", "submitted", "approved", "rejected", "paid"];
+  const status: RequestStatus | null = rawStatus && validStatuses.includes(rawStatus as RequestStatus)
+    ? (rawStatus as RequestStatus)
+    : null;
 
   const where =
     session.user.role === "employee"

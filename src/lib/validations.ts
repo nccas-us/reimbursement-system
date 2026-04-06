@@ -15,7 +15,7 @@ export const createRequestSchema = z.object({
     .string()
     .min(10, "Description must be at least 10 characters")
     .max(1000, "Description must be under 1000 characters"),
-  receiptUrl: z.string().optional(),
+  receiptUrl: z.string().regex(/^\/api\/upload\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\.\w+$/, "Invalid receipt URL").optional().or(z.literal("")),
 });
 
 export type CreateRequestInput = z.infer<typeof createRequestSchema>;

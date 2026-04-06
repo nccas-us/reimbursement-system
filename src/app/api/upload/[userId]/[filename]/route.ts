@@ -14,8 +14,11 @@ export async function GET(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  // Sanitize filename to prevent path traversal
-  if (params.filename.includes("..") || params.filename.includes("/")) {
+  // Sanitize both userId and filename to prevent path traversal
+  if (params.userId.includes("..") || params.userId.includes("/") || params.userId.includes("\\")) {
+    return NextResponse.json({ error: "Invalid userId" }, { status: 400 });
+  }
+  if (params.filename.includes("..") || params.filename.includes("/") || params.filename.includes("\\")) {
     return NextResponse.json({ error: "Invalid filename" }, { status: 400 });
   }
 
@@ -38,7 +41,7 @@ export async function GET(
   return new NextResponse(buffer, {
     headers: {
       "Content-Type": contentType,
-      "Content-Disposition": `inline; filename="${params.filename}"`,
+      "Content-Disposition": `inline; filename="${params.filename.replace(/["\\]/g, "_")}"`,
       "Cache-Control": "private, max-age=3600",
     },
   });

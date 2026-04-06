@@ -5,6 +5,11 @@ import { supabase, STORAGE_BUCKET } from "@/lib/supabase";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "application/pdf"];
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
+const MIME_TO_EXT: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "application/pdf": "pdf",
+};
 
 export async function POST(req: NextRequest) {
   const session = await getAuth();
@@ -28,7 +33,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "File must be under 5MB" }, { status: 400 });
   }
 
-  const ext = file.name.split(".").pop()?.toLowerCase() ?? "bin";
+  const ext = MIME_TO_EXT[file.type];
   const filename = `${randomUUID()}.${ext}`;
   const storagePath = `${session.user.id}/${filename}`;
 
