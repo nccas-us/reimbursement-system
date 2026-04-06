@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
-import { readFile } from "fs/promises";
-import { join } from "path";
+import { supabase, STORAGE_BUCKET } from "@/lib/supabase";
 
 export async function GET(
   _req: NextRequest,
@@ -20,27 +19,27 @@ export async function GET(
     return NextResponse.json({ error: "Invalid filename" }, { status: 400 });
   }
 
-  const uploadDir = process.env.UPLOAD_DIR ?? "./uploads";
-  const filePath = join(uploadDir, params.userId, params.filename);
+  const storagePath = `${params.userId}/${params.filename}`;
 
-  try {
-    const file = await readFile(filePath);
-    const ext = params.filename.split(".").pop()?.toLowerCase();
-    const contentType =
-      ext === "pdf"
-        ? "application/pdf"
-        : ext === "png"
-        ? "image/png"
-        : "image/jpeg";
+  const { data, error } = await supabase.storage
+    .from(STORAGE_BUCKET)
+    .download(storagePath);
 
-    return new NextResponse(file, {
-      headers: {
-        "Content-Type": contentType,
-        "Content-Disposition": `inline; filename="${params.filename}"`,
-        "Cache-Control": "private, max-age=3600",
-      },
-    });
-  } catch {
+  if (error || !data) {
     return NextResponse.json({ error: "File not found" }, { status: 404 });
   }
+
+  const ext = params.filename.split(".").pop()?.toLowerCase();
+  const contentType =
+    ext === "pdf" ? "application/pdf" : ext === "png" ? "image/png" : "image/jpeg";
+
+  const buffer = await data.arrayBuffer();
+
+  return new NextResponse(buffer, {
+    headers: {
+      "Content-Type": contentType,
+      "Content-Disposition": `inline; filename="${params.filename}"`,
+      "Cache-Control": "private, max-age=3600",
+    },
+  });
 }

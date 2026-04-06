@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
-import { writeFile, mkdir } from "fs/promises";
-import { join } from "path";
 import { randomUUID } from "crypto";
+import { supabase, STORAGE_BUCKET } from "@/lib/supabase";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "application/pdf"];
 const MAX_SIZE = 5 * 1024 * 1024; // 5MB
@@ -31,24 +30,19 @@ export async function POST(req: NextRequest) {
 
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "bin";
   const filename = `${randomUUID()}.${ext}`;
+  const storagePath = `${session.user.id}/${filename}`;
 
-  const uploadDir = process.env.UPLOAD_DIR ?? "./uploads";
-  const userDir = join(uploadDir, session.user.id);
-
-  await mkdir(userDir, { recursive: true });
   const bytes = await file.arrayBuffer();
-  await writeFile(join(userDir, filename), Buffer.from(bytes));
+  const { error } = await supabase.storage
+    .from(STORAGE_BUCKET)
+    .upload(storagePath, Buffer.from(bytes), { contentType: file.type });
+
+  if (error) {
+    console.error("Supabase upload error:", error);
+    return NextResponse.json({ error: "Upload failed" }, { status: 500 });
+  }
 
   const url = `/api/upload/${session.user.id}/${filename}`;
 
   return NextResponse.json({ url }, { status: 201 });
-}
-
-export async function GET() {
-  const session = await getAuth();
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  // Serve uploaded files — handled by the [userId]/[filename] dynamic route below.
-  // This catch-all is not reachable in practice.
-  return NextResponse.json({ error: "Use /api/upload/[userId]/[filename]" }, { status: 400 });
 }
