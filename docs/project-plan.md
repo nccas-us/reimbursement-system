@@ -7,7 +7,7 @@
 | Phase 1 — Foundation | ✅ Complete | App scaffolded, auth, DB schema, seed, layout |
 | Phase 2 — Employee Flow | ✅ Complete (bundled with Phase 1) | Dashboard, submit form, receipt upload, detail view |
 | Phase 3 — Approval Flow | ✅ Complete | Approver auto-assign, approve/reject APIs, approvals queue, detail page actions |
-| Phase 4 — Finance & Payment | ⬜ Not started | |
+| Phase 4 — Finance & Payment | ✅ Complete | Finance page, Mark as Paid, reports with filters + CSV export |
 | Phase 5 — Admin & Polish | ⬜ Not started | |
 | Phase 6 — Production Readiness | ⬜ Not started | |
 

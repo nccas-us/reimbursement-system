@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Receipt } from "lucide-react";
 import { RequestStatus } from "@prisma/client";
 import { ApprovalActions } from "./approval-actions";
+import { PayAction } from "./pay-action";
 
 const statusConfig: Record<RequestStatus, { label: string; variant: "default" | "secondary" | "destructive" | "outline" | "success" | "warning" }> = {
   draft: { label: "Draft", variant: "secondary" },
@@ -139,6 +140,19 @@ export default async function RequestDetailPage({ params }: { params: { id: stri
             </CardHeader>
             <CardContent>
               <ApprovalActions requestId={request.id} />
+            </CardContent>
+          </Card>
+        )}
+
+      {/* Pay action — shown to finance_admin/super_admin when status is approved */}
+      {request.status === "approved" &&
+        (session.user.role === "finance_admin" || session.user.role === "super_admin") && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Payment</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <PayAction requestId={request.id} />
             </CardContent>
           </Card>
         )}
