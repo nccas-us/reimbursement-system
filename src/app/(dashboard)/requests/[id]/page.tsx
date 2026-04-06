@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Receipt } from "lucide-react";
 import { RequestStatus } from "@prisma/client";
+import { ApprovalActions } from "./approval-actions";
 
 const statusConfig: Record<RequestStatus, { label: string; variant: "default" | "secondary" | "destructive" | "outline" | "success" | "warning" }> = {
   draft: { label: "Draft", variant: "secondary" },
@@ -127,6 +128,20 @@ export default async function RequestDetailPage({ params }: { params: { id: stri
           )}
         </CardContent>
       </Card>
+
+      {/* Approval actions — shown to approvers/super_admin when status is submitted */}
+      {request.status === "submitted" &&
+        (session.user.role === "approver" || session.user.role === "super_admin") &&
+        (session.user.role === "super_admin" || request.assignedTo === session.user.id) && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Review Decision</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ApprovalActions requestId={request.id} />
+            </CardContent>
+          </Card>
+        )}
 
       {/* Audit trail */}
       {request.auditLogs.length > 0 && (

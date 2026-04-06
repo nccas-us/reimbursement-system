@@ -5,7 +5,9 @@
       "Bash(npx next:*)",
       "Bash(npm run:*)",
       "Bash(npx prisma:*)",
-      "Bash(taskkill //F //IM node.exe)"
+      "Bash(taskkill //F //IM node.exe)",
+      "Bash(mkdir -p \"C:\\\\Users\\\\Amy\\\\OneDrive\\\\Documents\\\\Wenzhi\\\\projects\\\\Reimbursement\\\\src\\\\app\\\\api\\\\requests\\\\[id]\\\\approve\")",
+      "Bash(mkdir -p \"C:\\\\Users\\\\Amy\\\\OneDrive\\\\Documents\\\\Wenzhi\\\\projects\\\\Reimbursement\\\\src\\\\app\\\\api\\\\requests\\\\[id]\\\\reject\")"
     ]
   }
 }

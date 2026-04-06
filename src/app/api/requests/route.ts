@@ -55,6 +55,20 @@ export async function POST(req: NextRequest) {
 
   const auditAction = status === "submitted" ? "submitted" : "created";
 
+  // Auto-assign an approver when submitting (round-robin by fewest assigned)
+  let assignedTo: string | undefined;
+  if (status === "submitted") {
+    const approvers = await db.user.findMany({
+      where: { role: "approver" },
+      select: { id: true, _count: { select: { assignedRequests: true } } },
+      orderBy: { assignedRequests: { _count: "asc" } },
+      take: 1,
+    });
+    if (approvers.length > 0) {
+      assignedTo = approvers[0].id;
+    }
+  }
+
   const [request] = await db.$transaction(async (tx) => {
     const req = await tx.reimbursementRequest.create({
       data: {
@@ -65,11 +79,22 @@ export async function POST(req: NextRequest) {
         description,
         receiptUrl,
         status,
+        ...(assignedTo ? { assignedTo } : {}),
       },
     });
     await tx.auditLog.create({
       data: { requestId: req.id, actorId: session.user.id, action: auditAction },
     });
+    // Notify the assigned approver
+    if (assignedTo) {
+      await tx.notification.create({
+        data: {
+          userId: assignedTo,
+          message: `New reimbursement request requires your approval ($${parseFloat(amount).toFixed(2)})`,
+          link: `/requests/${req.id}`,
+        },
+      });
+    }
     return [req];
   });
 
